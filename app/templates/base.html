@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Shoe Deals{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">Shoe Deal Tracker</a>
+  <nav>
+    {% set path = request.url.path %}
+    <a href="/" class="{{ 'on' if path == '/' }}">Deals</a>
+    <a href="/sources" class="{{ 'on' if path.startswith('/sources') }}">Sources</a>
+    <a href="/settings" class="{{ 'on' if path.startswith('/settings') }}">Size &amp; Rules</a>
+    <a href="/runs" class="{{ 'on' if path.startswith('/runs') }}">Runs</a>
+    <a href="/send" class="{{ 'on' if path.startswith('/send') }}">Send to tracker</a>
+  </nav>
+</header>
+<main>
+  {% if request.query_params.get('msg') %}<div class="flash">{{ request.query_params.get('msg') }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

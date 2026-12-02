@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ source.name }} · Shoe Deals{% endblock %}
+{% block content %}
+<h1>Edit source</h1>
+<form method="post" action="/sources/{{ source.id }}" class="stack">
+  <label>Name <input name="name" required value="{{ source.name }}"></label>
+  <label>URL <input name="url" type="url" required value="{{ source.url }}"></label>
+  <label>Adapter
+    <select name="adapter">
+      <option value="auto" {{ 'selected' if source.adapter == 'auto' }}>Auto (match by domain)</option>
+      {% for key, a in adapters.items() %}<option value="{{ key }}" {{ 'selected' if source.adapter == key }}>{{ a.label }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="check"><input type="checkbox" name="needs_js" value="1" {{ 'checked' if source.needs_js }}> Needs JavaScript rendering (Playwright)</label>
+  <label class="check"><input type="checkbox" name="size_filtered" value="1" {{ 'checked' if source.size_filtered }}> URL already filtered to my size (skip product-page size checks)</label>
+  <label>Seconds between requests to this site
+    <input name="min_interval_s" type="number" min="0" step="1" required value="{{ source.min_interval_s }}">
+    <small class="muted">Applies to every request: sale pages, product pages and robots.txt. Default 60 (one per minute).</small>
+  </label>
+  <label>Hours before checking this site again
+    <input name="cooldown_hours" type="number" min="0" step="0.5" required value="{{ '%g'|format(source.cooldown_hours) }}">
+    <small class="muted">After a run contacts this site, no requests to it (runs, Run, Test) until this many hours pass. Default 8; 0 = no wait.</small>
+  </label>
+  <label class="check"><input type="checkbox" name="manual" value="1" {{ 'checked' if source.manual }}> Manual: never contact this site; only pages sent with the <a href="/send">Send to tracker</a> bookmark update it</label>
+  <label class="check"><input type="checkbox" name="enabled" value="1" {{ 'checked' if source.enabled }}> Enabled</label>
+  <div class="row"><button class="primary">Save</button> <a href="/sources">Cancel</a></div>
+</form>
+{% endblock %}

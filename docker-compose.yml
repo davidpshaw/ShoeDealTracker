@@ -1,0 +1,19 @@
+services:
+  tracker:
+    build:
+      context: .
+      args:
+        INSTALL_PLAYWRIGHT: "true"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/data
+    environment:
+      # Timezone for the daily schedule, e.g. America/New_York
+      TZ: ${TZ:-America/New_York}
+      # User agent for the Chromium browser (needs_js sources). Blank = built-in Chrome UA.
+      # Set it in a .env file next to this one: BROWSER_USER_AGENT=Mozilla/5.0 ...
+      BROWSER_USER_AGENT: ${BROWSER_USER_AGENT:-}
+      # User agent for plain HTTP fetches (non-JS sources). Blank = built-in Firefox UA.
+      SCRAPER_USER_AGENT: ${SCRAPER_USER_AGENT:-}
+    restart: unless-stopped

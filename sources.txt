@@ -1,0 +1,12 @@
+# Sources for: python -m app.seed sources.txt   (lines starting with # are ignored)
+# --- working ---
+https://www.rei.com/c/mens-road-running-shoes/f/scd-deals?ir=category%3Amens-road-running-shoes&r=c%3Bbrand%3Aadidas%7Choka%7Csaucony%7Casics%7Cnew-balance%3Bsize%3A12%3Bf
+https://www.runningwarehouse.com/catpage-SALEMS.html
+https://www.fleetfeet.com/browse/shoes/mens?clearance=on&shoeSize=12
+# --- blocked by bot protection (loaded disabled, as reminders to check manually) ---
+https://www.dickssportinggoods.com/f/mens-running-shoes?filterFacets=2483%253ANeutral%253B5004%253ASale%253B5212%253A12.0%253BX_BRAND%253ABrooks%252CHoka%252CNew%2520Balance%252CASICS%252Cadidas%252CPUMA%252CSaucony&selectedSort=3
+https://www.sierra.com/mens-running-shoes~d~395/adidas~b~1057,2275,13457,19050,18140/sizefamily~shoe%20size!12/
+https://www.nordstromrack.com/shop/men/shoes/sneakers?breadcrumb=Home%2FMen%2FShoes%2FAthletic%20%26%20Sneakers&origin=topnav&filterByActivity=running&filterByPrice=50-100&filterBySize=men-s-shoes_12
+https://www.roadrunnersports.com/
+https://www.joesnewbalanceoutlet.com/
+https://www.ebay.com/str/adidas

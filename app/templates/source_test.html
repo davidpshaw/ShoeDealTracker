@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Test {{ source.name }} · Shoe Deals{% endblock %}
+{% block content %}
+<h1>Test: {{ source.name }}</h1>
+<p class="muted">Adapter: {{ adapter.label }} · page 1 only · nothing is saved. <a href="/sources">Back to sources</a></p>
+
+{% if error %}
+  <div class="flash err">Fetch failed: {{ error }}</div>
+{% elif not rows %}
+  <div class="flash warn">Page fetched, but no products were found. The page may build its product list with JavaScript (try "needs JS"), or it needs a site-specific adapter.</div>
+{% else %}
+  <p><b>{{ rows|length }}</b> products found; {{ rows|selectattr('passes')|list|length }} pass your price/discount and include/exclude rules.</p>
+  {% if detail %}
+  <div class="flash">
+    Size check on first product ({{ detail.listing.name }}):
+    {% if detail.error %}failed - {{ detail.error }}
+    {% elif detail.sizes is none %}no size data found on the product page - needs a site-specific adapter for size checks.
+    {% else %}{{ detail.sizes|length }} in-stock sizes: {{ detail.sizes|join(', ') }}{% endif %}
+  </div>
+  {% endif %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Brand</th><th>Name</th><th>Price</th><th>Was</th><th>Off</th><th>Sizes</th><th>Passes</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.l.brand or '' }}</td>
+      <td><a href="{{ r.l.url }}" target="_blank" rel="noopener">{{ r.l.name }}</a></td>
+      <td>{{ '$%.2f'|format(r.l.price) if r.l.price is not none else '?' }}</td>
+      <td>{{ '$%.2f'|format(r.l.original_price) if r.l.original_price else '' }}</td>
+      <td>{{ '%.0f%%'|format(r.discount) if r.discount else '' }}</td>
+      <td>{{ r.l.sizes|join(', ') if r.l.sizes is not none else '-' }}</td>
+      <td>{{ 'yes' if r.passes else '' }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% endif %}
+{% endblock %}

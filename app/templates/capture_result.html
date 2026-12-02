@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Sent: {{ r.source.name }} · Shoe Deals{% endblock %}
+{% block content %}
+<h1>Sent: {{ r.source.name }}</h1>
+{% if r.products %}
+  <div class="flash ok">Added <b>{{ r.products }}</b> shoes from this page; <b>{{ r.candidates }}</b> match your price/discount and include/exclude rules.</div>
+  {% if not r.size_filtered %}
+  <div class="flash warn">This page isn't filtered to your size, so these shoes show as "not yet size-checked" (tick that box on Deals to see them). Filtering the page to your size on the site before sending fixes that.</div>
+  {% endif %}
+  <p><a class="button primary" href="/?site={{ r.source.id }}">See {{ r.source.name }} deals</a> <a href="/">All deals</a></p>
+{% else %}
+  <div class="flash warn">The page arrived, but the tracker couldn't find any shoes in it yet, so this site needs its own parser.
+    {% if r.saved_as %}The page was saved as <code>{{ r.saved_as.name }}</code> in <code>data/captures/</code>, so a parser for this site can be written from it (see <i>Adding a site adapter</i> in the README).{% endif %}</div>
+{% endif %}
+<p class="muted">
+  {% if r.created %}New source created. {% endif %}{% if r.source.manual %}This is a manual source: the tracker never contacts this site, it only uses pages you send. {% endif %}
+  Parser: {{ r.adapter.label }}. Page: <a href="{{ url }}" target="_blank" rel="noopener">{{ url[:90] }}{{ '…' if url|length > 90 }}</a>
+</p>
+<p class="muted">You can close this tab.</p>
+{% endblock %}

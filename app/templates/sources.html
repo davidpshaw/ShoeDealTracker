@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Sources · Shoe Deals{% endblock %}
+{% block content %}
+<h1>Sources</h1>
+<p class="muted">Sale or category pages to check. Narrow them on the retailer's site first (category, size, brand filters) and paste the resulting URL.</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Name</th><th>Adapter</th><th>Last check</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for s in sources %}
+  <tr class="{{ '' if s.enabled else 'off' }}">
+    <td><b>{{ s.name }}</b>{% if not s.enabled %} <span class="muted">(disabled)</span>{% endif %}<br>
+        <a class="url" href="{{ s.url }}" target="_blank" rel="noopener">{{ s.url }}</a></td>
+    <td>{{ resolved[s.id] }}{% if s.needs_js %}<br><span class="muted">needs JS</span>{% endif %}{% if s.size_filtered %}<br><span class="muted">size-filtered URL</span>{% endif %}
+        {% if s.manual %}<br><span class="muted">manual - <a href="/send">sent from browser</a></span>
+        {% else %}<br><span class="muted">1 request / {{ s.min_interval_s }}s · wait {{ '%g'|format(s.cooldown_hours) }}h</span>{% endif %}</td>
+    <td>{{ s.last_run_at.strftime('%b %d %H:%M') if s.last_run_at else '-' }}
+        {% set nxt = next_allowed(s) %}{% if nxt %}<br><span class="muted">next after {{ nxt.strftime('%b %d %H:%M') }}</span>{% endif %}</td>
+    <td class="{{ 'ok' if s.last_ok else ('err' if s.last_ok == false else '') }}">{{ s.last_status or 'never run' }}</td>
+    <td class="actions">
+      <a href="/sources/{{ s.id }}/test">Test</a>
+      <a href="/sources/{{ s.id }}">Edit</a>
+      <form method="post" action="/sources/{{ s.id }}/run"><button class="link">Run</button></form>
+      <form method="post" action="/sources/{{ s.id }}/toggle"><button class="link">{{ 'Disable' if s.enabled else 'Enable' }}</button></form>
+      <form method="post" action="/sources/{{ s.id }}/delete"><button class="link danger">Delete</button></form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="muted">No sources yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>Add a source</h2>
+<form method="post" action="/sources" class="stack">
+  <label>Name <input name="name" required placeholder="REI deals"></label>
+  <label>URL <input name="url" type="url" required placeholder="https://..."></label>
+  <label>Adapter
+    <select name="adapter">
+      <option value="auto">Auto (match by domain)</option>
+      {% for key, a in adapters.items() %}<option value="{{ key }}">{{ a.label }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="check"><input type="checkbox" name="needs_js" value="1"> Needs JavaScript rendering (Playwright)</label>
+  <label class="check"><input type="checkbox" name="size_filtered" value="1"> URL already filtered to my size (skip product-page size checks)</label>
+  <div class="row">
+    <label>Seconds between requests <input name="min_interval_s" type="number" min="0" step="1" value="60" required></label>
+    <label>Hours before checking again <input name="cooldown_hours" type="number" min="0" step="0.5" value="8" required></label>
+  </div>
+  <button class="primary">Add</button>
+</form>
+{% endblock %}

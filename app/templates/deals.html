@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="bar">
+  <form method="get" class="filters">
+    <label class="search">Search
+      <input type="search" name="q" value="{{ q }}" placeholder='EVO or Adizero or Rebel  -spike'
+             title='Separate alternatives with "or" or commas. Words in one group must all match. "Quotes" = exact phrase. -word excludes.'>
+    </label>
+    <details class="pick">
+      <summary>Brands{% if sel_brands %} ({{ sel_brands|length }}){% endif %}</summary>
+      <div class="opts">
+        {% for b in brands %}<label class="check"><input type="checkbox" name="brand" value="{{ b }}" {{ 'checked' if b in sel_brands }}> {{ b }}</label>{% endfor %}
+      </div>
+    </details>
+    <details class="pick">
+      <summary>Sites{% if sel_sites %} ({{ sel_sites|length }}){% endif %}</summary>
+      <div class="opts">
+        {% for s in sources %}<label class="check"><input type="checkbox" name="site" value="{{ s.id }}" {{ 'checked' if s.id in sel_sites }}> {{ s.name }} <span class="muted">{{ site_counts.get(s.id, 0) }}</span></label>{% endfor %}
+        <small class="muted">None ticked = all sites</small>
+      </div>
+    </details>
+    <label>Sort
+      <select name="sort">
+        <option value="discount" {{ 'selected' if sort == 'discount' }}>Biggest discount</option>
+        <option value="price" {{ 'selected' if sort == 'price' }}>Lowest price</option>
+        <option value="newest" {{ 'selected' if sort == 'newest' }}>Newest</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" name="show_unknown" value="1" {{ 'checked' if show_unknown }}> Include shoes not yet size-checked</label>
+    <button>Apply</button>
+    {% if q or sel_brands or sel_sites %}<a href="/?sort={{ sort }}{{ '&show_unknown=1' if show_unknown }}">Clear</a>{% endif %}
+  </form>
+  <form method="post" action="/runs/now"><button class="primary" {{ 'disabled' if running }}>{{ 'Running…' if running else 'Check now' }}</button></form>
+</div>
+
+<p class="summary">
+  {{ deals|length }} deal{{ '' if deals|length == 1 else 's' }}{% if deals|length != total %} (of {{ total }}){% endif %}
+  {% if settings.size %} · {{ 'Men’s' if settings.gender == 'mens' else 'Women’s' }} {{ settings.size }}{% if settings.width not in ('any', 'regular') %} ({{ settings.width }}){% endif %}{% endif %}
+  {% if settings.max_price is not none %} · ≤ ${{ '%.0f'|format(settings.max_price) }}{% endif %}
+  {% if settings.max_price is not none and settings.min_discount_pct is not none %} {{ 'and' if settings.match_mode == 'both' else 'or' }}{% endif %}
+  {% if settings.min_discount_pct is not none %} ≥ {{ '%.0f'|format(settings.min_discount_pct) }}% off{% endif %}
+  {% if last_run %} · last check {{ last_run.started_at.strftime('%b %d %H:%M') }}{% endif %}
+  {% if deals.hidden_unknown %} · {{ deals.hidden_unknown }} more not yet size-checked{% endif %}
+</p>
+{% if not settings.size %}<div class="flash warn">No size set yet - <a href="/settings">set your size</a> so only shoes in stock in your size are shown.</div>{% endif %}
+
+{% if not deals and total %}
+  <div class="empty">No deals match these filters. <a href="/">Clear filters</a></div>
+{% elif not deals %}
+  <div class="empty">No matching deals yet. {% if not sources %}<a href="/sources">Add a source</a> to get started.{% else %}Try <b>Check now</b> or loosen your price/discount settings.{% endif %}</div>
+{% else %}
+<div class="grid">
+  {% for d in deals %}
+  <article class="card">
+    <a href="{{ d.product.url }}" target="_blank" rel="noopener" class="img">
+      {% if d.product.image %}<img src="{{ d.product.image }}" alt="" loading="lazy">{% endif %}
+    </a>
+    <div class="body">
+      <div class="badges">
+        {% if d.is_new %}<span class="badge new">NEW</span>{% endif %}
+        {% if d.dropped_from %}<span class="badge drop">PRICE DROP from ${{ '%.2f'|format(d.dropped_from) }}</span>{% endif %}
+        {% if d.size_status == 'unknown' %}<span class="badge unk" title="Size availability couldn't be checked">size ?</span>{% endif %}
+      </div>
+      {% if d.product.brand %}<div class="brandname">{{ d.product.brand }}</div>{% endif %}
+      <a class="name" href="{{ d.product.url }}" target="_blank" rel="noopener">{{ d.product.name }}</a>
+      <div class="price">
+        {% if d.price is not none %}<b>${{ '%.2f'|format(d.price) }}</b>{% else %}<b class="incart">See price in cart</b>{% endif %}
+        {% if d.original_price %}<s>${{ '%.2f'|format(d.original_price) }}</s>{% endif %}
+        {% if d.discount %}<span class="off">{{ '%.0f'|format(d.discount) }}% off</span>{% endif %}
+      </div>
+      {% if d.note %}<div class="note">{{ d.note }}</div>{% endif %}
+      <div class="foot">
+        <span class="muted">{{ d.source.name }}{% if d.variants > 1 %} · {{ d.variants }} colors{% endif %}</span>
+        {{ sparkline(d.history)|safe }}
+        <form method="post" action="/hide/{{ d.product.id }}"><button class="link" title="Add an exclude rule for this shoe">hide</button></form>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

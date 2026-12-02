@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Size & Rules · Shoe Deals{% endblock %}
+{% block content %}
+<h1>Size &amp; deal thresholds</h1>
+<form method="post" action="/settings" class="stack">
+  <div class="row">
+    <label>Fit
+      <select name="gender">
+        <option value="mens" {{ 'selected' if settings.gender == 'mens' }}>Men's</option>
+        <option value="womens" {{ 'selected' if settings.gender == 'womens' }}>Women's</option>
+      </select>
+    </label>
+    <label>US size <input name="size" value="{{ settings.size }}" placeholder="e.g. 12" size="6"></label>
+    <label>Width
+      <select name="width">
+        {% for w in ['any', 'narrow', 'regular', 'wide', 'xwide'] %}
+        <option value="{{ w }}" {{ 'selected' if settings.width == w }}>{{ {'xwide': 'extra wide'}.get(w, w) }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+  <div class="row">
+    <label>Max price ($) <input name="max_price" value="{{ '%g'|format(settings.max_price) if settings.max_price is not none else '' }}" size="6"></label>
+    <label>Min discount (%) <input name="min_discount_pct" value="{{ '%g'|format(settings.min_discount_pct) if settings.min_discount_pct is not none else '' }}" size="6"></label>
+    <label>Combine
+      <select name="match_mode">
+        <option value="either" {{ 'selected' if settings.match_mode == 'either' }}>either is enough</option>
+        <option value="both" {{ 'selected' if settings.match_mode == 'both' }}>must meet both</option>
+      </select>
+    </label>
+  </div>
+  <div class="row">
+    <label>Daily check at <input name="run_time" type="time" value="{{ '%02d:%02d'|format(settings.run_hour, settings.run_minute) }}"></label>
+    <label>Pages per source <input name="max_pages" type="number" min="1" max="50" value="{{ settings.max_pages }}"></label>
+    <label>Size checks per source <input name="max_detail_fetches" type="number" min="0" max="500" value="{{ settings.max_detail_fetches }}"></label>
+  </div>
+  <p class="muted">Leave a threshold blank to ignore it. Size checks open each candidate's product page, so a higher number means slower runs.</p>
+  <button class="primary">Save</button>
+</form>
+
+<h2>Include / exclude</h2>
+<p class="muted">Case-insensitive "contains" match. Excludes always win. If any include rules exist, a shoe must match at least one.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Type</th><th>Field</th><th>Contains</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rules %}
+  <tr>
+    <td><span class="badge {{ 'new' if r.kind == 'include' else 'drop' }}">{{ r.kind }}</span></td>
+    <td>{{ r.field }}</td>
+    <td>{{ r.pattern }}</td>
+    <td><form method="post" action="/rules/{{ r.id }}/delete"><button class="link danger">remove</button></form></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="4" class="muted">No rules - every shoe is considered.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<form method="post" action="/rules" class="row">
+  <select name="kind"><option value="include">Include</option><option value="exclude">Exclude</option></select>
+  <select name="field"><option value="any">brand or name</option><option value="brand">brand</option><option value="name">name</option></select>
+  <input name="pattern" placeholder="e.g. Hoka, Pegasus, trail" required>
+  <button>Add rule</button>
+</form>
+{% endblock %}

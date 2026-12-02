@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+data/
+.pytest_cache/
+*.egg-info/
+build/
+
+# personal URL list (may contain location parameters)
+urls.txt
+.env

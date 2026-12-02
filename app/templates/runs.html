@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Runs · Shoe Deals{% endblock %}
+{% block content %}
+<div class="bar">
+  <h1>Runs</h1>
+  <form method="post" action="/runs/now"><button class="primary" {{ 'disabled' if running }}>{{ 'Running…' if running else 'Check all now' }}</button></form>
+</div>
+<p class="muted">{% if next_run %}Next scheduled check: {{ next_run.strftime('%a %b %d %H:%M') }}{% else %}Scheduler not running.{% endif %}</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>#</th><th>Started</th><th>Finished</th><th>Status</th><th>Details</th></tr></thead>
+  <tbody>
+  {% for r in runs %}
+  <tr>
+    <td>{{ r.id }}</td>
+    <td>{{ r.started_at.strftime('%b %d %H:%M') }}</td>
+    <td>{{ r.finished_at.strftime('%H:%M') if r.finished_at else '…' }}</td>
+    <td class="{{ {'ok': 'ok', 'failed': 'err', 'partial': 'warn', 'skipped': 'muted'}.get(r.status, '') }}">{{ r.status }}</td>
+    <td><pre class="log">{{ r.log }}</pre></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="muted">No runs yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

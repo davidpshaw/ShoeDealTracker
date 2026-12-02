@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Receiving page · Shoe Deals{% endblock %}
+{% block content %}
+<h1>Send to tracker</h1>
+<p id="status">Waiting for the page…</p>
+
+<form id="capture" method="post" action="/capture" accept-charset="utf-8" hidden>
+  <input type="hidden" name="token" value="">
+  <input type="hidden" name="url" value="">
+  <textarea name="html"></textarea>
+</form>
+
+<div id="fallback" hidden>
+  <div class="flash warn">The page didn't arrive. Some sites block it, or this tab wasn't opened by the bookmark.</div>
+  <p>Instead, go back to the page, save it (<kbd>Ctrl</kbd>+<kbd>S</kbd>, choose <b>Web Page, HTML only</b>), and upload the file here:</p>
+  <form id="upload" class="stack">
+    <label>Page address (copy it from the address bar) <input name="url" type="url" required placeholder="https://..."></label>
+    <label>Saved page <input name="file" type="file" accept=".html,.htm,text/html" required></label>
+    <div class="row"><button class="primary">Send</button></div>
+  </form>
+</div>
+
+<script>
+(function () {
+  var form = document.getElementById('capture');
+  var statusEl = document.getElementById('status');
+  var got = false;
+
+  function submit(token, url, html) {
+    got = true;
+    form.elements.token.value = token;
+    form.elements.url.value = url;
+    form.elements.html.value = html;
+    statusEl.textContent = 'Adding shoes from ' + url.slice(0, 80) + '…';
+    form.submit();
+  }
+
+  window.addEventListener('message', function (e) {
+    // Only the tab that opened this one (the page with the bookmark) may send; the server also
+    // checks the token the bookmark carries.
+    if (!window.opener || e.source !== window.opener) return;
+    var d = e.data;
+    if (!d || d.type !== 'shoe-tracker-page' || typeof d.html !== 'string') return;
+    submit(String(d.token || ''), String(d.url || ''), d.html);
+  });
+
+  if (window.opener) {
+    try { window.opener.postMessage({ type: 'shoe-tracker-ready' }, '*'); } catch (err) {}
+  }
+
+  setTimeout(function () {
+    if (got) return;
+    statusEl.hidden = true;
+    document.getElementById('fallback').hidden = false;
+  }, window.opener ? 8000 : 0);
+
+  document.getElementById('upload').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target;
+    var file = f.elements.file.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () { submit({{ token|tojson }}, f.elements.url.value, String(reader.result)); };
+    reader.readAsText(file);
+  });
+})();
+</script>
+{% endblock %}

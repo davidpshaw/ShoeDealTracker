@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Send to tracker · Shoe Deals{% endblock %}
+{% block content %}
+<h1>Send to tracker</h1>
+<p>For sites that block automated checks (Sierra, Joe's New Balance Outlet, Nordstrom Rack), add deals from your own browser instead.
+When you're on a sale page, click the bookmark. The tracker gets the page you're looking at and adds its shoes to your Deals.
+The tracker itself <b>never contacts</b> these sites.</p>
+
+<h2>1. Add the bookmark</h2>
+<p>Show your bookmarks toolbar (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>), then drag this button onto it:</p>
+<p><a class="bookmarklet" href="{{ bookmarklet }}" onclick="event.preventDefault(); alert('Drag this onto your bookmarks toolbar instead of clicking it here.');">Send to tracker</a></p>
+<details>
+  <summary>Can't drag? Add it by hand</summary>
+  <p>Create a new bookmark named <b>Send to tracker</b> and paste this as its URL:</p>
+  <textarea readonly rows="5" class="code" onclick="this.select()">{{ bookmarklet }}</textarea>
+</details>
+
+<h2>2. Use it</h2>
+<ol>
+  <li>Open a sale page in your browser as usual. Filter it to your size if the site allows it, so every shoe on it counts as in your size.</li>
+  <li>Scroll to the bottom first if the site loads more shoes as you scroll.</li>
+  <li>Click <b>Send to tracker</b>. A new tab shows what was added.</li>
+  <li>For more pages of results, go to the next page and click it again.</li>
+</ol>
+<p class="muted">Sent shoes stay on your Deals page for 7 days after they last appeared in a sent page. Each sent page is also saved in <code>data/captures/</code>, so a parser can be written for a site the tracker doesn't understand yet.
+The bookmark contains a private key for your tracker; don't share it.</p>
+
+{% if manual %}
+<h2>Manual sources</h2>
+<ul>
+  {% for s in manual %}<li><b>{{ s.name }}</b> - <a href="{{ s.url }}" target="_blank" rel="noopener">open page</a>
+    <span class="muted">{{ s.last_status or 'nothing sent yet' }}</span></li>{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

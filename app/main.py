@@ -22,6 +22,7 @@ from app.rules import discount_pct, passes_price, passes_rules
 from app.scraper import runner
 from app.scraper.fetch import Fetcher, FetchError
 from app.scraper.sites import ADAPTERS, get_adapter
+from app.seed import apply_site_needs, seed_defaults
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 BASE = Path(__file__).parent
@@ -46,6 +47,7 @@ def schedule_daily(settings: Settings) -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    seed_defaults()
     if os.environ.get("DISABLE_SCHEDULER") != "1":
         from app.db import engine
 
@@ -146,9 +148,11 @@ def add_source(
     cooldown_hours: float = Form(8),
     session: Session = Depends(get_session),
 ):
-    session.add(Source(name=name.strip(), url=url.strip(), adapter=adapter,
-                       needs_js=bool(needs_js), size_filtered=bool(size_filtered),
-                       min_interval_s=max(0, min_interval_s), cooldown_hours=max(0.0, cooldown_hours)))
+    src = Source(name=name.strip(), url=url.strip(), adapter=adapter,
+                 needs_js=bool(needs_js), size_filtered=bool(size_filtered),
+                 min_interval_s=max(0, min_interval_s), cooldown_hours=max(0.0, cooldown_hours))
+    apply_site_needs(src)
+    session.add(src)
     session.commit()
     return go("/sources", f"Added {name}")
 

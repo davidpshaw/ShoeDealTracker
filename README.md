@@ -4,26 +4,34 @@ Checks retailer sale pages daily and shows running shoes that are in stock in yo
 
 ## Run
 
+With [`docker-compose.yml`](docker-compose.yml) in the current folder:
+
 ```bash
-docker compose up -d --build        # http://localhost:8000
+docker compose up -d        # http://localhost:8000
+```
+
+This uses the public image [`davidshawcodes/shoedealtracker`](https://hub.docker.com/r/davidshawcodes/shoedealtracker) (amd64, about 600 MB to download). To update to the latest version:
+
+```bash
+docker compose pull && docker compose up -d
 ```
 
 Data lives in `./data/shoes.db`. The daily check time is set on the **Size & Rules** page. The timezone comes from `TZ` in `docker-compose.yml`.
 
-To load URLs from a file (one per line, `#` comments allowed; URLs already loaded are skipped):
+On first start, the tracker loads the default sources in [`app/sources.txt`](app/sources.txt), already set to use Playwright or **Send to tracker** where the site needs it. Their URLs filter to men's size 12, so edit them on the **Sources** page if you wear another size.
+
+To load your own URLs from a file (one per line, `#` comments allowed; URLs already loaded are skipped):
 
 ```bash
-docker compose exec -T tracker sh -c 'cat > /tmp/s.txt' < sources.txt
+docker compose exec -T tracker sh -c 'cat > /tmp/s.txt' < urls.txt
 docker compose exec -T tracker python -m app.seed /tmp/s.txt
 ```
-
-`sources.txt` is the curated list. A personal `urls.txt` (git-ignored) can hold your own list.
 
 ## Site status (Dec 2026)
 
 | Site | Adapter | Notes |
 |---|---|---|
-| REI | `rei` (plain HTTP) | The URL filters to size 12, so tick *URL already filtered to my size*. Product pages are blocked, so size checks rely on the URL filter. |
+| REI | `rei` (manual: Send to tracker) | Automated checks timed out. The URL filters to size 12, so tick *URL already filtered to my size*. Product pages are blocked, so size checks rely on the URL filter. |
 | Running Warehouse | `runningwarehouse` (Playwright) | Men's clearance page. Sizes are checked on product pages (up to *Size checks per source* each run; results are reused for 3 days). |
 | Fleet Feet | `fleetfeet` (Playwright) | `?clearance=on&shoeSize=12`, size-filtered. Don't use commas in browse URLs; robots.txt disallows them. |
 | Joe's New Balance Outlet | `joesnb` (manual: Send to tracker) | Tiles from the category page. "Extra N% off applied in bag" is applied when the shown color qualifies; the card notes the tag price. |
@@ -37,7 +45,7 @@ This app doesn't try to get around bot protection. Sites that block it are left 
 
 ## Send to tracker (sites that block automated checks)
 
-Sierra, Joe's New Balance Outlet and Nordstrom Rack block automated access, so the tracker never contacts them. Instead, open **Send to tracker** in the app and drag the bookmark to your bookmarks toolbar. On a sale page in your own browser, click it: it opens the tracker's `/receive` tab and hands it the page with `postMessage` (so sites whose security policy blocks form posts to other sites, like REI, still work; if the popup is blocked it falls back to a form POST, and if nothing arrives the tab offers a saved-file upload). The page then goes to `/capture`, its shoes are added to Deals, and a copy is saved in `data/captures/` (last 5 per site) so a site-specific parser can be written from real markup.
+REI, Sierra, Joe's New Balance Outlet, Nordstrom Rack, DICK'S and Road Runner Sports block or time out automated checks, so by default the tracker never contacts them. Instead, open **Send to tracker** in the app and drag the bookmark to your bookmarks toolbar. On a sale page in your own browser, click it: it opens the tracker's `/receive` tab and hands it the page with `postMessage` (so sites whose security policy blocks form posts to other sites, like REI, still work; if the popup is blocked it falls back to a form POST, and if nothing arrives the tab offers a saved-file upload). The page then goes to `/capture`, its shoes are added to Deals, and a copy is saved in `data/captures/` (last 5 per site) so a site-specific parser can be written from real markup.
 
 - Sources marked **manual** are skipped by scheduled runs, Run and Test.
 - A page sent from a site with no source creates a manual source. Sending from a disabled or failing source turns it manual.
@@ -53,6 +61,15 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/uvicorn app.main:app --reload
 ```
 
+To run your local code in Docker, build it under the image name the compose file uses:
+
+```bash
+docker build --build-arg INSTALL_PLAYWRIGHT=true -t davidshawcodes/shoedealtracker:latest .
+docker compose up -d
+```
+
+`docker compose pull` switches back to the published image.
+
 ## How it works
 
 - **Sources** are sale/category URLs. Filter them on the retailer's site first (category, brand, size), then paste the URL. If the URL already filters to your size, tick *URL already filtered to my size*. That skips fetching product pages to check sizes.
@@ -66,7 +83,7 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 
 ## Sites needing JavaScript
 
-Build with Playwright (`INSTALL_PLAYWRIGHT: "true"` in `docker-compose.yml`), then tick *Needs JavaScript* on the source.
+The published image includes Playwright and Chromium, so just tick *Needs JavaScript* on the source. If you build the image yourself, pass `--build-arg INSTALL_PLAYWRIGHT=true`.
 
 ## Adding a site adapter
 

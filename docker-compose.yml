@@ -1,9 +1,6 @@
 services:
   tracker:
-    build:
-      context: .
-      args:
-        INSTALL_PLAYWRIGHT: "true"
+    image: davidshawcodes/shoedealtracker:latest
     ports:
       - "8000:8000"
     volumes:

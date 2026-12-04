@@ -147,3 +147,15 @@ def test_homepage_source_takes_sent_page_url(tmp_path, monkeypatch):
         url = "https://www.joesnewbalanceoutlet.com/men/shoes/running/?prefn1=mensFootwearSize&prefv1=12"
         r = capture.ingest(s, url, "<html></html>")
         assert r.source.url == url and r.source.name == "Joe's New Balance Outlet" and r.source.size_filtered
+
+
+def test_shopsimon_page_creates_named_size_filtered_source(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    engine = setup(tmp_path, monkeypatch)
+    html = (Path(__file__).parent / "fixtures" / "shopsimon_listing.html").read_text(encoding="utf-8")
+    with Session(engine) as s:
+        r = capture.ingest(s, "https://shop.simon.com/collections/men-shoes-athletic?ShoeSize=US%252012&page=1", html)
+        assert r.source.name == "ShopSimon" and r.adapter.key == "shopsimon"
+        assert r.products == 4 and r.size_filtered
+        assert all(d.size_status == "yes" for d in build_deals(s))

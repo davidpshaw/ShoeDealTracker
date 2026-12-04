@@ -7,6 +7,7 @@ from app.scraper.sites.dicks import DicksAdapter
 from app.scraper.sites.fleetfeet import FleetFeetAdapter
 from app.scraper.sites.joesnb import JoesNBAdapter
 from app.scraper.sites.nordstromrack import NordstromRackAdapter
+from app.scraper.sites.shopsimon import ShopSimonAdapter
 from app.scraper.sites.sierra import SierraAdapter
 from app.scraper.sites.rei import REIAdapter
 from app.scraper.sites.roadrunner import RoadRunnerAdapter
@@ -21,6 +22,7 @@ SITE_ADAPTERS: list[SiteAdapter] = [
     DicksAdapter(),
     RoadRunnerAdapter(),
     FleetFeetAdapter(),
+    ShopSimonAdapter(),
 ]
 
 ADAPTERS: dict[str, SiteAdapter] = {a.key: a for a in [GenericAdapter(), *SITE_ADAPTERS]}

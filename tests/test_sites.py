@@ -236,3 +236,34 @@ def test_roadrunner_listing_was_price_range_vip_and_full_price():
     assert (tri.price, tri.original_price, tri.note) == (114.95, 119.95, "VIP price $103.45")
     guide = by["Men's Saucony Guide 19"]  # not marked down
     assert (guide.price, guide.original_price) == (149.95, None)
+
+
+def test_shopsimon_listing_applies_promo_codes():
+    url = "https://shop.simon.com/collections/men-shoes-athletic?ShoeSize=US%252012&page=1"
+    ad = adapter_for_url(url)
+    assert ad.key == "shopsimon"
+    html = _fixture("shopsimon_listing.html")
+    evo, flex, arishi, ascend = ad.parse_listing(html, url)
+    assert evo.url == "https://shop.simon.com/products/mens-adidas-adizero-evo-sl-shoes-3"
+    assert (evo.name, evo.brand) == ("adidas men's adizero evo sl shoes", "adidas")
+    assert (evo.price, evo.original_price) == (49.5, 150.0)
+    assert evo.note == "Extra 50% off with code DEC50 (tag price $99.00)"
+    assert all(l.image.startswith("https://cdn.shopify.com/") for l in (evo, flex, arishi, ascend))
+    assert (flex.price, flex.original_price, flex.note) == (41.97, 80.0, None)
+    assert (arishi.price, arishi.original_price) == (79.99, None)  # not marked down
+    assert (ascend.price, ascend.original_price) == (56.25, 75.0)  # only the code discounts it
+
+    # App-only codes don't change the price; sponsored cards are skipped.
+    app_only = ad.parse_listing(html.replace("Extra 50% Off", "APP ONLY: Extra 50% Off"), url)[0]
+    assert app_only.price == 99.0 and app_only.note == "APP ONLY: Extra 50% Off with Code: DEC50"
+    ad_card = html.replace('<div class="promoBanner">', '<div class="sponsoredad">Sponsored</div><div class="promoBanner">', 1)
+    assert len(ad.parse_listing(ad_card, url)) == 3
+
+
+def test_shopsimon_size_filter_url_detected():
+    from app.seed import _SIZE_IN_URL
+
+    base = "https://shop.simon.com/collections/men-shoes-athletic?_su_rec=x"
+    assert _SIZE_IN_URL.search(base + "&ShoeSize=US%252012&page=1")
+    assert _SIZE_IN_URL.search(base + "&ShoeSize=US%2012")
+    assert not _SIZE_IN_URL.search(base + "&page=1")

@@ -29,12 +29,14 @@ KNOWN = {
     "joesnewbalanceoutlet.com": ("Joe's New Balance Outlet", {"manual": True}),
     "dickssportinggoods.com": ("Dick's Sporting Goods", {"manual": True}),
     "sierra.com": ("Sierra", {"manual": True}),
+    "simon.com": ("ShopSimon", {"manual": True}),
     "ebay.com": ("eBay", {"enabled": False,
         "last_status": "Blocked (HTTP 403) - eBay's official Browse API (free developer key) is the route"}),
 }
 
-# Size facets in retailer URLs, e.g. Fleet Feet "shoeSize=12", REI "size:12", Sierra "shoe size!12", Nordstrom "shoes_12", Dick's "5212:12.0"
-_SIZE_IN_URL = re.compile(r"((?:^|[;=])5212(?::|%3A)\d|size&prefv\d=\d|(?<![a-z])size=\d{1,2}(\.[05])?(&|$)|shoesize=\d|size(%3a|:|!|%21|%20)|shoe%20size|shoes_\d|%(25)?3A\d{1,2}\.\d%(25)?3B)", re.I)
+# Size facets in retailer URLs, e.g. Fleet Feet "shoeSize=12", REI "size:12", Sierra "shoe size!12", Nordstrom "shoes_12", Dick's "5212:12.0",
+# ShopSimon "ShoeSize=US%252012"
+_SIZE_IN_URL = re.compile(r"((?:^|[;=])5212(?::|%3A)\d|size&prefv\d=\d|(?<![a-z])size=\d{1,2}(\.[05])?(&|$)|shoesize=(?:us(?:%(?:25)?20|\+))?\d|size(%3a|:|!|%21|%20)|shoe%20size|shoes_\d|%(25)?3A\d{1,2}\.\d%(25)?3B)", re.I)
 
 
 def known_site(url: str) -> tuple[str, dict]:

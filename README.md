@@ -39,6 +39,7 @@ docker compose exec -T tracker python -m app.seed /tmp/s.txt
 | Nordstrom Rack | `nordstromrack` (manual: Send to tracker) | Reads the page's embedded `__INITIAL_CONFIG__` JSON (class names are generated). Price ranges use the low end, with a note. |
 | DICK'S | `dicks` (manual: Send to tracker) | Reads the rendered cards (the embedded JSON is the unfiltered first load). Skips sponsored cards. "See Price in Cart" uses the embedded offer price when present, else shows *See price in cart*. |
 | Road Runner Sports | `roadrunner` (manual: Send to tracker) | Tiles have the "Was" price (the JSON-LD doesn't). VIP prices are kept as a note. |
+| ShopSimon | `shopsimon` (manual: Send to tracker) | "Extra N% Off with Code" is applied to the price; the card notes the code and tag price. Skips sponsored cards. |
 | eBay | - | Blocked; the official Browse API (free developer key) would be the route. |
 
 This app doesn't try to get around bot protection. Sites that block it are left disabled, or are updated only from pages you send from your own browser.

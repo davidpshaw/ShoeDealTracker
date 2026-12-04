@@ -20,7 +20,8 @@ def test_new_database_gets_default_sources():
         by_name = {x.name: x for x in s.exec(select(Source))}
         assert {n for n, x in by_name.items() if x.needs_js} == {"Running Warehouse", "Fleet Feet"}
         assert {n for n, x in by_name.items() if x.manual} == {
-            "REI", "Nordstrom Rack", "Road Runner Sports", "Joe's New Balance Outlet", "Dick's Sporting Goods", "Sierra"}
+            "REI", "Nordstrom Rack", "Road Runner Sports", "Joe's New Balance Outlet", "Dick's Sporting Goods", "Sierra",
+            "ShopSimon"}
         assert {n for n, x in by_name.items() if not x.enabled} == {"eBay"}
         for x in by_name.values():
             s.delete(x)

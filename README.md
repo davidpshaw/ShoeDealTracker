@@ -50,7 +50,7 @@ REI, Sierra, Joe's New Balance Outlet, Nordstrom Rack, DICK'S and Road Runner Sp
 
 - Sources marked **manual** are skipped by scheduled runs, Run and Test.
 - A page sent from a site with no source creates a manual source. Sending from a disabled or failing source turns it manual.
-- Shoes from sent pages stay listed until they've been missing from sent pages for 7 days (pages arrive one at a time).
+- Shoes from sent pages stay listed until they've been missing from sent pages for 7 days (pages arrive one at a time), even if no new page is sent.
 - After adding or fixing a parser, re-run a saved page: `docker compose exec tracker python -m app.capture /data/captures/FILE.html [URL]`.
 - The bookmark carries a private token (`settings.capture_token`), so other websites can't post into the tracker.
 
@@ -78,6 +78,7 @@ docker compose up -d
 - Each run saves a price observation per product. The dashboard applies your current settings live and marks **NEW** and **PRICE DROP** deals.
 - **Pacing (per source, on its Edit page):** at most one request to a site every *Seconds between requests* (default 60). This covers sale pages, product pages and robots.txt, and holds across runs and Test clicks. The browser skips images, fonts and video.
 - **Wait between checks (per source):** after a run contacts a site, it isn't contacted again (by scheduled runs, Check now, Run or Test) for *Hours before checking again* (default 8; 0 = no wait).
+- **Expiry:** a shoe leaves the Deals page when an automatic check no longer finds it, or 7 days after it was last seen. Its price history is kept.
 - If a site blocks a request (401/403/406/429/503 or a captcha page), the run stops sending that site product-page requests and says so in its status.
 - Respects robots.txt and reports blocks on the Sources page instead of failing silently.
 - `FETCH_INTERVAL` (env) sets the default pacing for code paths without a source.

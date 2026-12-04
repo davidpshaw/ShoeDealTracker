@@ -7,7 +7,6 @@ a site-specific parser can be written from real markup.
 """
 import re
 from dataclasses import dataclass
-from datetime import timedelta
 from pathlib import Path
 from typing import Optional
 from urllib.parse import urlsplit
@@ -15,6 +14,7 @@ from urllib.parse import urlsplit
 from sqlmodel import Session, select
 
 from app.db import DATABASE_URL
+from app.deals import KEEP_UNSEEN
 from app.models import Rule, Run, Settings, Source, now
 from app.scraper.base import SiteAdapter
 from app.scraper.fetch import site_key
@@ -22,8 +22,6 @@ from app.scraper.runner import store_listings
 from app.scraper.sites import get_adapter
 from app.seed import KNOWN, _SIZE_IN_URL
 
-# Products from a manual source stay listed until they haven't been in any sent page for this long.
-KEEP_UNSEEN = timedelta(days=7)
 KEEP_CAPTURES_PER_SITE = 5
 
 

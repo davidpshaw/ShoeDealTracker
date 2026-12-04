@@ -3,13 +3,17 @@ import json
 import re
 from collections import defaultdict
 from dataclasses import dataclass, field
+from datetime import timedelta
 from typing import Optional
 
 from sqlmodel import Session, select
 
-from app.models import PriceObservation, Product, Rule, Settings, Source
+from app.models import PriceObservation, Product, Rule, Settings, Source, now
 from app.rules import discount_pct, passes_price, passes_rules, size_matches
 from app.scraper.base import price_hidden
+
+# Shoes leave the Deals page this long after they were last seen on their site.
+KEEP_UNSEEN = timedelta(days=7)
 
 
 @dataclass
@@ -67,7 +71,7 @@ def build_deals(
     rules = list(session.exec(select(Rule)))
     sources = {s.id: s for s in session.exec(select(Source))}
 
-    q = select(Product).where(Product.active == True)  # noqa: E712
+    q = select(Product).where(Product.active == True, Product.last_seen >= now() - KEEP_UNSEEN)  # noqa: E712
     if source_id:
         q = q.where(Product.source_id == source_id)
     products = list(session.exec(q))

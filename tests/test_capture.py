@@ -159,3 +159,22 @@ def test_shopsimon_page_creates_named_size_filtered_source(tmp_path, monkeypatch
         assert r.source.name == "ShopSimon" and r.adapter.key == "shopsimon"
         assert r.products == 4 and r.size_filtered
         assert all(d.size_status == "yes" for d in build_deals(s))
+
+
+def test_deals_expire_a_week_after_last_seen_without_a_new_page(tmp_path, monkeypatch):
+    from datetime import timedelta
+
+    engine = setup(tmp_path, monkeypatch)
+    with Session(engine) as s:
+        capture.ingest(s, PAGE, _jsonld_page(("Ghost 17", "Brooks", 100, 145), ("Clifton 9", "HOKA", 99, 145)))
+        ghost = s.exec(select(Product).where(Product.name == "Ghost 17")).one()
+        clifton = s.exec(select(Product).where(Product.name == "Clifton 9")).one()
+        ghost.last_seen -= timedelta(days=7, minutes=1)
+        clifton.last_seen -= timedelta(days=6)
+        s.add_all([ghost, clifton])
+        s.commit()
+        assert [d.product.name for d in build_deals(s)] == ["Clifton 9"]
+
+        capture.ingest(s, PAGE, _jsonld_page(("Ghost 17", "Brooks", 90, 145)))  # back on sale, history kept
+        back = next(d for d in build_deals(s) if d.product.name == "Ghost 17")
+        assert back.history == [100, 90]
